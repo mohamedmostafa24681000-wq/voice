@@ -853,7 +853,7 @@ footer b{color:#8d9ab3;font-weight:600}
       'mediaDevices: ' + e.mediaDevices + ' | getUserMedia: ' + e.gUM + ' | legacy: ' + e.legacy,
       'speechRecognition: ' + e.speech,
       'chrome: ' + (e.chrome || 'unknown') + (e.inApp ? ' (in-app browser)' : ''),
-      'permission: ' + (st.permSeen || 'unknown'),
+      'permission: ' + (st.permSeen || 'unknown') + ' | mic peak: ' + st.micPeak.toFixed(4),
       'UA: ' + e.ua
     ].join('\n');
     el.diagCard.classList.add('on');
@@ -1201,7 +1201,7 @@ footer b{color:#8d9ab3;font-weight:600}
         'قفلت خيار «اكتب الكلام» تلقائيًا — دوس على المايك وسجّل تاني، الصوت هيشتغل.',
         'لو عايز النص كمان، حوّل على <b>«اكتب الكلام بس»</b> وسجّل النص في تسجيل لوحده.',
         'ولو التسجيل فضل فاضي حتى من غير الكتابة: اقفل أي تطبيق تاني بيستخدم المايك (مكالمة أو تسجيل).'
-      ]);
+      ], 'SILENT_CAPTURE — peak ' + st.micPeak.toFixed(3));
       return;
     }
 
