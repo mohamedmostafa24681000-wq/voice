@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070910">
+<meta name="description" content="سجّل صوتك، يتحوّل لصوت رجالي أعمق، والكلام يظهر مكتوب في نفس الوقت.">
+<title>صوت رجالي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070910;
+  --card:rgba(255,255,255,.045);
+  --card-2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.16);
+  --text:#eef2f8;
+  --muted:#94a1b8;
+  --gold:#ffc27a;
+  --gold-2:#ff8a4c;
+  --violet:#8b7bff;
+  --danger:#ff6470;
+  --ok:#5fe08a;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo','Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(820px 480px at 85% -8%, rgba(255,138,76,.18), transparent 62%),
+    radial-gradient(680px 460px at 0% -5%, rgba(139,123,255,.16), transparent 58%),
+    radial-gradient(900px 620px at 50% 112%, rgba(0,190,205,.10), transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.wrap{max-width:540px;margin:0 auto;padding:20px 16px calc(30px + env(safe-area-inset-bottom,0px))}
+header.top{display:flex;align-items:center;gap:12px;margin:4px 0 20px}
+.mark{
+  width:46px;height:46px;border-radius:15px;flex:0 0 auto;
+  background:linear-gradient(145deg,rgba(255,194,122,.95),rgba(255,138,76,.9));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(255,138,76,.30), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.mark svg{width:24px;height:24px;display:block}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
+header p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.028));
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:16px;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 18px 40px rgba(0,0,0,.28);
+}
+.card + .card{margin-top:12px}
+
+/* ---------- recorder ---------- */
+#recCard{padding:20px 16px 18px;text-align:center}
+.meter-wrap{height:52px;margin:0 0 14px;position:relative}
+#meter{width:100%;height:52px;display:block}
+.orb-wrap{position:relative;width:150px;height:150px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.orb-wrap::before,.orb-wrap::after{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(255,194,122,.22);
+}
+.orb-wrap::after{inset:12px;border-color:rgba(255,194,122,.13)}
+.orb{
+  position:relative;width:112px;height:112px;border-radius:50%;border:0;padding:0;
+  cursor:pointer;touch-action:manipulation;
+  background:linear-gradient(155deg,#ffd39b 0%,#ffab5e 45%,#ff7f45 100%);
+  box-shadow:0 16px 34px rgba(255,127,69,.34), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -6px 14px rgba(160,60,0,.25);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .18s ease, box-shadow .25s ease;
+}
+.orb:active{transform:scale(.96)}
+.orb svg{width:42px;height:42px;fill:#3a1c00}
+.orb .stop-ico{display:none;width:34px;height:34px;border-radius:9px;background:#3a1c00}
+.recording .orb{
+  background:linear-gradient(155deg,#ff8f9a,#ff4d61 60%,#e02b45);
+  box-shadow:0 16px 36px rgba(255,77,97,.42), inset 0 2px 0 rgba(255,255,255,.45);
+  animation:pulse 1.8s ease-in-out infinite;
+}
+.recording .orb svg{display:none}
+.recording .orb .stop-ico{display:block}
+@keyframes pulse{
+  0%,100%{box-shadow:0 16px 36px rgba(255,77,97,.40), inset 0 2px 0 rgba(255,255,255,.45), 0 0 0 0 rgba(255,77,97,.34)}
+  50%{box-shadow:0 16px 36px rgba(255,77,97,.40), inset 0 2px 0 rgba(255,255,255,.45), 0 0 0 18px rgba(255,77,97,0)}
+}
+.recording .orb-wrap::before{border-color:rgba(255,100,112,.42);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+#timer{font-size:26px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;direction:ltr}
+#hint{font-size:13px;color:var(--muted);margin-top:6px;min-height:19px;line-height:1.5}
+.live{
+  margin-top:14px;border:1px dashed rgba(255,194,122,.34);border-radius:16px;
+  padding:12px 14px;background:rgba(255,194,122,.05);text-align:right;
+  min-height:56px;
+}
+.live .tag{font-size:11px;color:var(--gold);letter-spacing:.4px;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--danger);animation:blink 1.1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+#liveText{font-size:15.5px;line-height:1.7;min-height:26px;word-break:break-word}
+#liveText .interim{color:var(--muted)}
+#liveText .empty{color:#5d6b83;font-size:14px}
+
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--muted);cursor:pointer;
+}
+.switch-row input{position:absolute;opacity:0;pointer-events:none}
+.switch{
+  width:44px;height:26px;border-radius:20px;background:rgba(255,255,255,.12);
+  position:relative;flex:0 0 auto;transition:background .2s ease;
+}
+.switch::after{
+  content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;transition:transform .2s ease;
+}
+.switch-row input:checked + .switch{background:linear-gradient(120deg,var(--gold),var(--gold-2))}
+.switch-row input:checked + .switch::after{transform:translateX(-18px)}
+
+/* ---------- status / error ---------- */
+#statusCard{display:none;align-items:center;gap:12px;font-size:14px}
+#statusCard.on{display:flex}
+.spinner{
+  width:20px;height:20px;border-radius:50%;flex:0 0 auto;
+  border:2.5px solid rgba(255,194,122,.25);border-top-color:var(--gold);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#errCard{display:none;border-color:rgba(255,100,112,.35);background:rgba(255,100,112,.08);font-size:13.5px;line-height:1.65}
+#errCard.on{display:block}
+
+/* ---------- results ---------- */
+#result{display:none}
+#result.on{display:block;animation:up .4s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card h2{font-size:14px;margin:0;font-weight:700;color:#dfe6f2;display:flex;align-items:center;gap:8px}
+.pill{
+  font-size:11px;font-weight:700;color:#2a1600;background:linear-gradient(120deg,var(--gold),var(--gold-2));
+  padding:3px 9px;border-radius:20px;
+}
+.pill.dim{background:rgba(255,255,255,.10);color:var(--muted)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#transcriptText{font-size:16px;line-height:1.85;margin:0;white-space:pre-wrap;word-break:break-word}
+#transcriptText.empty{color:var(--muted);font-size:14px}
+.note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.wave{height:52px;margin:2px 0 12px}
+.wave canvas{width:100%;height:52px;display:block}
+.row{display:flex;align-items:center;gap:10px}
+.play{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  height:48px;border-radius:14px;border:0;cursor:pointer;font-family:inherit;
+  font-size:14.5px;font-weight:700;color:#2a1600;
+  background:linear-gradient(120deg,#ffd39b,#ff9d55);
+  box-shadow:0 10px 22px rgba(255,138,76,.22), inset 0 1px 0 rgba(255,255,255,.4);
+  touch-action:manipulation;
+}
+.play:active{transform:scale(.985)}
+.play.ghost{
+  background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line-2);
+  box-shadow:none;font-weight:600;
+}
+.play svg{width:17px;height:17px;fill:currentColor}
+.dl{
+  width:48px;height:48px;border-radius:14px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:var(--text);
+  text-decoration:none;
+}
+.dl svg{width:19px;height:19px;fill:currentColor}
+.dl:active{transform:scale(.96)}
+
+.depth{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.depth .unit{font-size:11px;color:#63708a}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.steps>div{
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;
+}
+.steps b{
+  display:block;font-size:12px;font-weight:800;color:#2a1600;width:24px;height:24px;line-height:24px;
+  border-radius:50%;margin:0 auto 7px;background:linear-gradient(140deg,#ffd39b,#ff9d55);
+}
+.steps span{font-size:11.5px;color:var(--muted);line-height:1.4;display:block}
+.depth b{color:var(--gold);font-size:15px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:rgba(255,255,255,.13)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-9px;
+  background:linear-gradient(150deg,#ffd39b,#ff8a4c);border:2px solid #1a1206;
+  box-shadow:0 4px 12px rgba(255,138,76,.45);
+}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(255,255,255,.13)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:2px solid #1a1206;border-radius:50%;background:#ffb26b}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:#63708a;margin-top:-2px}
+.btn-wide{
+  width:100%;height:50px;border-radius:15px;border:1px solid var(--line-2);
+  background:rgba(255,255,255,.055);color:var(--text);font-family:inherit;
+  font-size:14.5px;font-weight:600;cursor:pointer;margin-top:12px;touch-action:manipulation;
+}
+.btn-wide:active{transform:scale(.99)}
+footer{margin:22px 4px 0;font-size:11.5px;line-height:1.75;color:#6b7891;text-align:center}
+footer b{color:#8d9ab3;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3z" fill="#3a1c00"/><path d="M18 12a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-2.07A8 8 0 0 0 20 12h-2z" fill="#3a1c00"/></svg>
+    </div>
+    <div>
+      <h1>صوت رجالي</h1>
+      <p>سجّل كلامك، يطلع صوت رجالي أعمق والكلام مكتوب معاه في نفس الوقت</p>
+    </div>
+  </header>
+
+  <section class="card" id="recCard">
+    <div class="meter-wrap"><canvas id="meter"></canvas></div>
+    <div class="orb-wrap">
+      <button class="orb" id="recBtn" type="button" aria-label="ابدأ التسجيل">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 0 0 3.5-3.5V6a3.5 3.5 0 1 0-7 0v6a3.5 3.5 0 0 0 3.5 3.5z"/><path d="M18.5 11.5a.9.9 0 0 1 1.8 0 8.3 8.3 0 0 1-7.4 8.22V21a.9.9 0 0 1-1.8 0v-1.28A8.3 8.3 0 0 1 3.7 11.5a.9.9 0 0 1 1.8 0 6.5 6.5 0 0 0 13 0z"/></svg>
+        <span class="stop-ico"></span>
+      </button>
+    </div>
+    <div id="timer">00:00</div>
+    <div id="hint">دوس على المايك واتكلم عادي</div>
+
+    <div class="live" id="liveWrap" hidden>
+      <div class="tag"><span class="dot"></span> بيسمعك دلوقتي</div>
+      <div id="liveText"><span class="empty">لسه مسمعتش حاجة… اتكلم</span></div>
+    </div>
+
+    <label class="switch-row" for="recogToggle">
+      <span>اكتب الكلام اللي بقوله وأنا بسجّل</span>
+      <input type="checkbox" id="recogToggle" checked>
+      <span class="switch"></span>
+    </label>
+  </section>
+
+  <section class="card" id="statusCard"><div class="spinner"></div><div id="statusText">بحوّل الصوت…</div></section>
+  <section class="card" id="errCard"></section>
+
+  <div id="result">
+    <section class="card">
+      <div class="head">
+        <h2>الكلام اللي قلته</h2>
+        <span class="pill dim" id="trPill">نص</span>
+      </div>
+      <p id="transcriptText" class="empty">—</p>
+      <div class="note" id="transcriptNote"></div>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2>الصوت الرجالي</h2>
+        <span class="pill" id="malePill">جاهز</span>
+      </div>
+      <div class="wave"><canvas id="maleWave"></canvas></div>
+      <div class="row">
+        <button class="play" id="malePlay" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.53.85l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          <span>اسمع الصوت الرجالي</span>
+        </button>
+        <a class="dl" id="maleDl" download="صوت-رجالي.wav" aria-label="تحميل الصوت الرجالي">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L11 13.6V4a1 1 0 0 1 1-1zM4 19a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1z"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2>الصوت الأصلي</h2>
+        <span class="pill dim" id="origPill">للمقارنة</span>
+      </div>
+      <div class="wave"><canvas id="origWave"></canvas></div>
+      <div class="row">
+        <button class="play ghost" id="origPlay" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.53.85l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          <span>اسمع الأصلي</span>
+        </button>
+        <a class="dl" id="origDl" download="الصوت-الأصلي.wav" aria-label="تحميل الصوت الأصلي">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L11 13.6V4a1 1 0 0 1 1-1zM4 19a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1z"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="depth"><span>درجة العمق: <b id="depthVal">4</b></span><span class="unit">من ٨</span></div>
+      <input type="range" id="depthRange" min="2" max="8" step="1" value="4" aria-label="درجة العمق">
+      <div class="scale"><span>أخف</span><span>أعمق</span></div>
+      <div class="note">زوّد الدرجة لو عايز الصوت يبقى أعمق، وقلّلها لو حسّيته زيادة.</div>
+      <button class="btn-wide" id="againBtn" type="button">سجّل من جديد</button>
+    </section>
+  </div>
+
+  <div class="steps" id="steps">
+    <div><b>١</b><span>سجّل صوتك</span></div>
+    <div><b>٢</b><span>الكلام يتكتب</span></div>
+    <div><b>٣</b><span>اسمع الصوت الرجالي</span></div>
+  </div>
+
+  <footer>
+    كل حاجة بتحصل على تليفونك: مفيش سيرفر ومفيش رفع للصوت.<br>
+    الصوت الرجالي هو نفس صوتك بنبرة أعمق، مش صوت حد تاني.<br>
+    <b>لازم تسمح بالمايك وتفتح الصفحة على https.</b>
+  </footer>
+</div>
+
+<script>
+/* DSP engine: male-voice conversion (pitch + formant shift, time-corrected).
+   No dependencies. Works in browser and node. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) { module.exports = api; }
+  if (root) { root.VoiceDSP = api; }
+})(typeof self !== 'undefined' ? self : null, function () {
+  'use strict';
+
+  var WORK_FS = 22050;
+
+  function peakOf(x) {
+    var p = 0;
+    for (var i = 0; i < x.length; i++) { var a = x[i] < 0 ? -x[i] : x[i]; if (a > p) p = a; }
+    return p;
+  }
+
+  function rmsOf(x) {
+    var s = 0;
+    for (var i = 0; i < x.length; i++) s += x[i] * x[i];
+    return Math.sqrt(s / (x.length || 1));
+  }
+
+  function removeDC(x) {
+    var sum = 0, i;
+    for (i = 0; i < x.length; i++) sum += x[i];
+    var mean = sum / (x.length || 1);
+    var out = new Float32Array(x.length);
+    for (i = 0; i < x.length; i++) out[i] = x[i] - mean;
+    return out;
+  }
+
+  function scaleTo(x, target) {
+    var p = peakOf(x);
+    if (p < 1e-6) return x;
+    var g = target / p, out = new Float32Array(x.length);
+    for (var i = 0; i < x.length; i++) out[i] = x[i] * g;
+    return out;
+  }
+
+  function trimSilence(x, fs) {
+    var p = peakOf(x);
+    if (p < 1e-5) return x;
+    var thr = p * 0.025;
+    var start = 0, end = x.length - 1;
+    while (start < x.length && Math.abs(x[start]) < thr) start++;
+    while (end > start && Math.abs(x[end]) < thr) end--;
+    if (end - start < fs * 0.05) return x;
+    var pad = Math.round(0.05 * fs);
+    start = Math.max(0, start - pad);
+    end = Math.min(x.length - 1, end + pad);
+    return x.subarray(start, end + 1);
+  }
+
+  /* Linear resampling with a box prefilter when downsampling (cheap anti-alias). */
+  function resample(x, srcFs, dstFs) {
+    if (!x.length) return new Float32Array(0);
+    if (Math.abs(srcFs - dstFs) < 0.5) {
+      var copy = new Float32Array(x.length);
+      copy.set(x);
+      return copy;
+    }
+    var ratio = srcFs / dstFs;
+    var pre = x;
+    if (ratio > 1.25) {
+      var w = Math.max(2, Math.round(ratio));
+      var tmp = new Float32Array(x.length);
+      var acc = 0;
+      for (var i = 0; i < x.length; i++) {
+        acc += x[i];
+        if (i - w >= 0) acc -= x[i - w];
+        tmp[i] = acc / Math.min(i + 1, w);
+      }
+      pre = tmp;
+    }
+    var outLen = Math.max(1, Math.round(x.length / ratio));
+    var out = new Float32Array(outLen);
+    for (var j = 0; j < outLen; j++) {
+      var pos = j * ratio;
+      var i0 = Math.floor(pos);
+      var frac = pos - i0;
+      var a = i0 < pre.length ? pre[i0] : 0;
+      var b = i0 + 1 < pre.length ? pre[i0 + 1] : a;
+      out[j] = a + (b - a) * frac;
+    }
+    return out;
+  }
+
+  function hann(n) {
+    var w = new Float32Array(n);
+    for (var i = 0; i < n; i++) w[i] = 0.5 * (1 - Math.cos(2 * Math.PI * i / n));
+    return w;
+  }
+
+  /* WSOLA time scaling: alpha = outputLength / inputLength.
+     Pitch is preserved; used to restore the original duration after resampling. */
+  function timeScale(x, alpha, fs) {
+    var N = x.length;
+    if (!N || alpha <= 0) return new Float32Array(0);
+    if (Math.abs(alpha - 1) < 0.03) {
+      var same = new Float32Array(N);
+      same.set(x);
+      return same;
+    }
+    var L = Math.round(0.036 * fs); if (L % 2) L++;
+    var Hs = L >> 1;
+    var Ha = Hs / alpha;
+    var win = hann(L);
+    var pad = L;
+    var inLen = N + 2 * pad;
+    var outLen = Math.max(1, Math.round(inLen * alpha));
+    var acc = new Float32Array(outLen + L + 2);
+    var norm = new Float32Array(outLen + L + 2);
+    var search = Math.max(3, Math.round(0.006 * fs));
+    var corrLen = Hs;
+    var prev = null;
+    var pos = 0, k = 0;
+
+    function at(idx) { // padded read
+      var i = idx - pad;
+      return (i >= 0 && i < N) ? x[i] : 0;
+    }
+
+    while (true) {
+      var a = Math.round(pos);
+      if (a + L > inLen) break;
+      var best = a;
+      if (prev) {
+        var bestScore = -1e30;
+        for (var o = -search; o <= search; o++) {
+          var s = a + o;
+          if (s < 0 || s + corrLen > inLen) continue;
+          var dot = 0;
+          for (var i = 0; i < corrLen; i++) dot += at(s + i) * prev[i];
+          if (dot > bestScore) { bestScore = dot; best = s; }
+        }
+      }
+      var start = k * Hs;
+      for (var j = 0; j < L; j++) {
+        var v = at(best + j);
+        acc[start + j] += v * win[j];
+        norm[start + j] += win[j];
+      }
+      prev = new Float32Array(corrLen);
+      for (var m = 0; m < corrLen; m++) prev[m] = at(best + Hs + m);
+      pos += Ha;
+      k++;
+      if (start > outLen) break;
+    }
+
+    var trimStart = Math.round(pad * alpha);
+    var finalLen = Math.max(1, Math.round(N * alpha));
+    var out = new Float32Array(finalLen);
+    for (var n = 0; n < finalLen; n++) {
+      var idx = trimStart + n;
+      var g = norm[idx];
+      out[n] = g > 0.05 ? acc[idx] / g : 0;
+    }
+    return out;
+  }
+
+  /* ---- biquads (RBJ cookbook) ---- */
+  function applyBiquad(x, b, a) {
+    var y = new Float32Array(x.length);
+    var x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (var i = 0; i < x.length; i++) {
+      var xi = x[i];
+      var yi = b[0] * xi + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2;
+      x2 = x1; x1 = xi; y2 = y1; y1 = yi; y[i] = yi;
+    }
+    return y;
+  }
+
+  function lowShelf(fs, f0, gainDb, S) {
+    var A = Math.pow(10, gainDb / 40);
+    var w0 = 2 * Math.PI * f0 / fs;
+    var cs = Math.cos(w0), sn = Math.sin(w0);
+    var beta = Math.sqrt(A) / (S || 1);
+    var ap1 = A + 1, am1 = A - 1;
+    var b0 = A * (ap1 - am1 * cs + beta * sn);
+    var b1 = 2 * A * (am1 - ap1 * cs);
+    var b2 = A * (ap1 - am1 * cs - beta * sn);
+    var a0 = ap1 + am1 * cs + beta * sn;
+    var a1 = -2 * (am1 + ap1 * cs);
+    var a2 = ap1 + am1 * cs - beta * sn;
+    return { b: [b0 / a0, b1 / a0, b2 / a0], a: [1, a1 / a0, a2 / a0] };
+  }
+
+  function highShelf(fs, f0, gainDb, S) {
+    var A = Math.pow(10, gainDb / 40);
+    var w0 = 2 * Math.PI * f0 / fs;
+    var cs = Math.cos(w0), sn = Math.sin(w0);
+    var beta = Math.sqrt(A) / (S || 1);
+    var ap1 = A + 1, am1 = A - 1;
+    var b0 = A * (ap1 + am1 * cs + beta * sn);
+    var b1 = -2 * A * (am1 + ap1 * cs);
+    var b2 = A * (ap1 + am1 * cs - beta * sn);
+    var a0 = ap1 - am1 * cs + beta * sn;
+    var a1 = 2 * (am1 - ap1 * cs);
+    var a2 = ap1 - am1 * cs - beta * sn;
+    return { b: [b0 / a0, b1 / a0, b2 / a0], a: [1, a1 / a0, a2 / a0] };
+  }
+
+  function peaking(fs, f0, gainDb, Q) {
+    var A = Math.pow(10, gainDb / 40);
+    var w0 = 2 * Math.PI * f0 / fs;
+    var cs = Math.cos(w0), sn = Math.sin(w0);
+    var alpha = sn / (2 * (Q || 1));
+    var b0 = 1 + alpha * A, b1 = -2 * cs, b2 = 1 - alpha * A;
+    var a0 = 1 + alpha / A, a1 = -2 * cs, a2 = 1 - alpha / A;
+    return { b: [b0 / a0, b1 / a0, b2 / a0], a: [1, a1 / a0, a2 / a0] };
+  }
+
+  /* Pitch + formant shift: resample to fs/p (pitch * p, duration / p),
+     then WSOLA back to the original duration. */
+  function shiftVoice(x, fs, semitones) {
+    var p = Math.pow(2, semitones / 12);
+    if (Math.abs(p - 1) < 0.01) return x;
+    var stretched = resample(x, fs, fs / p);
+    var back = timeScale(stretched, p, fs);
+    return back;
+  }
+
+  function softClip(x, ceiling) {
+    var c = ceiling || 0.95, out = new Float32Array(x.length);
+    for (var i = 0; i < x.length; i++) out[i] = c * Math.tanh(x[i] / c);
+    return out;
+  }
+
+  /* Bring the clip to a healthy phone-speaker loudness without squashing it. */
+  function levelTo(x, targetRms, peakGuard) {
+    var r = rmsOf(x), p = peakOf(x);
+    if (r < 1e-5) return x;
+    var g = targetRms / r;
+    if (p * g > (peakGuard || 0.95)) g = (peakGuard || 0.95) / p;
+    var out = new Float32Array(x.length);
+    for (var i = 0; i < x.length; i++) out[i] = x[i] * g;
+    return out;
+  }
+
+  /* Full chain: input mono float32 at fs -> male-sounding voice at WORK_FS. */
+  function maleify(input, fs, semitones, opts) {
+    opts = opts || {};
+    var workFs = opts.workFs || WORK_FS;
+    var x = removeDC(input);
+    x = scaleTo(x, 0.85);
+    x = trimSilence(x, fs);
+    if (fs !== workFs) x = resample(x, fs, workFs);
+    x = shiftVoice(x, workFs, -Math.abs(semitones || 5));
+
+    var eq1 = lowShelf(workFs, 190, 4.5, 1);
+    x = applyBiquad(x, eq1.b, eq1.a);
+    var eq2 = peaking(workFs, 340, 2.0, 1.1);
+    x = applyBiquad(x, eq2.b, eq2.a);
+    var eq3 = highShelf(workFs, 4200, -3.0, 1);
+    x = applyBiquad(x, eq3.b, eq3.a);
+    x = levelTo(x, 0.11, 0.95);
+    x = softClip(x, 0.95);
+    return x;
+  }
+
+  function encodeWav(samples, fs) {
+    var n = samples.length;
+    var buf = new ArrayBuffer(44 + n * 2);
+    var dv = new DataView(buf);
+    function str(off, s) { for (var i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); }
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); str(8, 'WAVE');
+    str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true); dv.setUint32(24, fs, true); dv.setUint32(28, fs * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    str(36, 'data'); dv.setUint32(40, n * 2, true);
+    var off = 44;
+    for (var i = 0; i < n; i++) {
+      var s = samples[i];
+      if (s > 1) s = 1; else if (s < -1) s = -1;
+      dv.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      off += 2;
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  return {
+    WORK_FS: WORK_FS,
+    peakOf: peakOf,
+    rmsOf: rmsOf,
+    resample: resample,
+    timeScale: timeScale,
+    shiftVoice: shiftVoice,
+    maleify: maleify,
+    encodeWav: encodeWav,
+    lowShelf: lowShelf,
+    highShelf: highShelf,
+    peaking: peaking,
+    applyBiquad: applyBiquad,
+    trimSilence: trimSilence,
+    levelTo: levelTo,
+    softClip: softClip
+  };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var D = window.VoiceDSP;
+  var WORK_FS = D.WORK_FS;
+  var MAX_SEC = 60;
+
+  function $(id) { return document.getElementById(id); }
+
+  var el = {
+    recCard: $('recCard'), recBtn: $('recBtn'), timer: $('timer'), hint: $('hint'),
+    meter: $('meter'), liveWrap: $('liveWrap'), liveText: $('liveText'), recogToggle: $('recogToggle'),
+    statusCard: $('statusCard'), statusText: $('statusText'), errCard: $('errCard'),
+    result: $('result'), transcriptText: $('transcriptText'), transcriptNote: $('transcriptNote'), trPill: $('trPill'),
+    maleWave: $('maleWave'), origWave: $('origWave'), malePlay: $('malePlay'), origPlay: $('origPlay'),
+    maleDl: $('maleDl'), origDl: $('origDl'), malePill: $('malePill'), origPill: $('origPill'),
+    depthRange: $('depthRange'), depthVal: $('depthVal'), againBtn: $('againBtn')
+  };
+
+  var st = {
+    recording: false, chunks: [], stream: null, ctx: null, src: null, proc: null, mute: null,
+    analyser: null, timeBuf: null, raf: 0, t0: 0, captureFs: 44100, micPeak: 0, capturedSec: 0,
+    recog: null, recogError: '', recogTries: 0, recogRetries: 0, finalText: '', interimText: '',
+    origFloat: null, origBlob: null, origUrl: null, maleBlob: null, maleFloat: null, maleUrl: null,
+    depth: 4, audio: null, playing: null, procToken: 0, depthTimer: 0, errTimer: 0, lastProcMs: 0
+  };
+
+  /* ---------------- helpers ---------------- */
+
+  function fmt(sec) {
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function fail(msg) {
+    el.errCard.textContent = msg;
+    el.errCard.classList.add('on');
+    if (st.errTimer) clearTimeout(st.errTimer);
+    st.errTimer = setTimeout(function () { el.errCard.classList.remove('on'); }, 10000);
+  }
+
+  function clearError() { el.errCard.classList.remove('on'); }
+
+  function showStatus(text) {
+    el.statusText.textContent = text;
+    el.statusCard.classList.add('on');
+  }
+  function hideStatus() { el.statusCard.classList.remove('on'); }
+
+  function recogMsg(code) {
+    switch (code) {
+      case 'not-allowed': return 'المتصفح رفض خدمة الكلام. اسمح بالمايك وجرّب تاني.';
+      case 'network': return 'تحويل الكلام لنص محتاج إنترنت ومش راضي يوصل دلوقتي.';
+      case 'service-not-allowed': return 'المتصفح ده مش مسموح له يستخدم خدمة تحويل الكلام.';
+      case 'no-speech': return 'مسمعتش كلام واضح في التسجيل.';
+      case 'audio-capture': return 'المايك مش متاح لخدمة الكلام.';
+      case 'nosupport': return 'المتصفح ده مش بيدعم تحويل الكلام لنص (جرّب Chrome).';
+      case 'conflict': return 'خدمة الكلام قفلت المايك أثناء التسجيل. اقفل الخيار وجرّب تاني.';
+      default: return 'تحويل الكلام لنص وقف. الصوت شغال عادي.';
+    }
+  }
+
+  /* ---------------- meter ---------------- */
+
+  var meterHist = [];
+
+  function drawMeter() {
+    var c = el.meter;
+    if (!c) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = c.clientWidth || 320, h = 52;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    }
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var n = meterHist.length;
+    if (!n) return;
+    var gap = 4, bw = Math.max(3, (w - gap * (n - 1)) / n);
+    for (var i = 0; i < n; i++) {
+      var v = Math.max(0.03, Math.min(1, meterHist[i]));
+      var bh = Math.max(3, v * h * 0.94);
+      var x = w - (n - i) * (bw + gap) + gap;
+      var y = (h - bh) / 2;
+      var g = ctx.createLinearGradient(0, y, 0, y + bh);
+      g.addColorStop(0, 'rgba(255,205,150,.95)');
+      g.addColorStop(1, 'rgba(255,120,70,.5)');
+      ctx.fillStyle = g;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, bw, bh, Math.min(bw / 2, 4)); ctx.fill(); }
+      else ctx.fillRect(x, y, bw, bh);
+    }
+  }
+
+  function pushLevel(v) {
+    meterHist.push(v);
+    while (meterHist.length > 36) meterHist.shift();
+    drawMeter();
+  }
+
+  function idleMeter() {
+    meterHist = [];
+    for (var i = 0; i < 36; i++) {
+      var v = 0.18 + 0.34 * Math.abs(Math.sin(i * 0.42)) * (0.6 + 0.4 * Math.sin(i * 0.16));
+      meterHist.push(v);
+    }
+    drawMeter();
+  }
+
+  function analyserLevel() {
+    if (!st.analyser) return 0;
+    if (!st.timeBuf || st.timeBuf.length !== st.analyser.fftSize) st.timeBuf = new Uint8Array(st.analyser.fftSize);
+    st.analyser.getByteTimeDomainData(st.timeBuf);
+    var peak = 0;
+    for (var i = 0; i < st.timeBuf.length; i++) {
+      var v = Math.abs(st.timeBuf[i] - 128) / 128;
+      if (v > peak) peak = v;
+    }
+    return Math.pow(Math.min(1, peak * 1.6), 0.65);
+  }
+
+  /* ---------------- live transcript ---------------- */
+
+  function renderLive() {
+    var fin = st.finalText, interim = st.interimText;
+    el.liveText.textContent = '';
+    if (!fin && !interim) {
+      var e = document.createElement('span');
+      e.className = 'empty'; e.textContent = 'لسه مسمعتش حاجة… اتكلم';
+      el.liveText.appendChild(e);
+      return;
+    }
+    if (fin) el.liveText.appendChild(document.createTextNode(fin + (interim ? ' ' : '')));
+    if (interim) {
+      var s = document.createElement('span');
+      s.className = 'interim'; s.textContent = interim;
+      el.liveText.appendChild(s);
+    }
+  }
+
+  function startRecog() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    st.recogError = ''; st.finalText = ''; st.interimText = ''; st.recogTries = 0; st.recogRetries = 0;
+    if (!el.recogToggle.checked) return;
+    if (!SR) { st.recogError = 'nosupport'; return; }
+    try {
+      var r = new SR();
+      r.lang = 'ar-EG';
+      r.continuous = true;
+      r.interimResults = true;
+      r.maxAlternatives = 1;
+      r.onresult = function (ev) {
+        var interim = '', fin = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var res = ev.results[i];
+          var txt = res[0] ? res[0].transcript : '';
+          if (res.isFinal) fin += txt; else interim += txt;
+        }
+        if (fin) st.finalText = (st.finalText + ' ' + fin).replace(/\s+/g, ' ').trim();
+        st.interimText = interim;
+        renderLive();
+      };
+      r.onerror = function (ev) {
+        var code = ev && ev.error ? ev.error : 'error';
+        st.recogError = code;
+        if ((code === 'audio-capture' || code === 'network') && st.recording && st.recogRetries < 2) {
+          st.recogRetries++;
+          setTimeout(function () {
+            if (st.recording && st.recog) { try { r.start(); } catch (e) { } }
+          }, 800);
+        }
+      };
+      r.onend = function () {
+        if (st.recording && st.recog && st.recogTries < 40) {
+          st.recogTries++;
+          try { r.start(); } catch (e) { }
+        }
+      };
+      r.start();
+      st.recog = r;
+    } catch (e) {
+      st.recogError = 'starterr';
+    }
+  }
+
+  function stopRecog() {
+    var r = st.recog;
+    st.recog = null;
+    if (r) { try { r.stop(); } catch (e) { } }
+  }
+
+  /* ---------------- recording ---------------- */
+
+  function setRecordingUI(on) {
+    st.recording = on;
+    if (on) el.recCard.classList.add('recording');
+    else el.recCard.classList.remove('recording');
+    el.recBtn.setAttribute('aria-label', on ? 'وقّف التسجيل' : 'ابدأ التسجيل');
+  }
+
+  function resetRecorderUI() {
+    setRecordingUI(false);
+    el.timer.textContent = '00:00';
+    el.hint.textContent = 'دوس على المايك واتكلم عادي';
+    el.liveWrap.hidden = true;
+    idleMeter();
+  }
+
+  function startRec() {
+    if (st.recording) return;
+    clearError();
+    hideResult();
+    el.hint.textContent = 'بستأذن على المايك…';
+    el.liveWrap.hidden = false;
+    st.finalText = ''; st.interimText = '';
+    renderLive();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      el.hint.textContent = 'دوس على المايك واتكلم عادي';
+      fail('المتصفح ده مش بيدعم التسجيل. افتح الصفحة في Chrome على الموبايل وعلى رابط https.');
+      return;
+    }
+
+    var wanted = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+    navigator.mediaDevices.getUserMedia(wanted)
+      .catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true }); })
+      .then(beginCapture)
+      .catch(function (e) {
+        el.hint.textContent = 'دوس على المايك واتكلم عادي';
+        el.liveWrap.hidden = true;
+        var name = e && e.name ? e.name : '';
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          fail('المايك مرفوض. دوس على علامة القفل اللي جنب عنوان الصفحة، اختار المايك واسمح بيه، وبعدين جرّب تاني.');
+        } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+          fail('مش لاقي مايك في الجهاز.');
+        } else {
+          fail('مش قادر أفتح المايك: ' + (e && e.message ? e.message : 'خطأ غير معروف'));
+        }
+      });
+  }
+
+  function beginCapture(stream) {
+    st.stream = stream;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { fail('المتصفح ده مش بيدعم معالجة الصوت.'); return; }
+    try {
+      st.ctx = new AC();
+    } catch (e) {
+      fail('مش قادر أشغّل الصوت في المتصفح.');
+      return;
+    }
+    if (st.ctx.state === 'suspended' && st.ctx.resume) { try { st.ctx.resume(); } catch (e) { } }
+    st.captureFs = st.ctx.sampleRate || 44100;
+    st.chunks = [];
+    st.micPeak = 0;
+
+    st.src = st.ctx.createMediaStreamSource(stream);
+    st.proc = st.ctx.createScriptProcessor(4096, 1, 1);
+    st.proc.onaudioprocess = function (ev) {
+      var ch = ev.inputBuffer.getChannelData(0);
+      var c = new Float32Array(ch.length);
+      c.set(ch);
+      st.chunks.push(c);
+      for (var i = 0; i < c.length; i += 6) {
+        var a = c[i] < 0 ? -c[i] : c[i];
+        if (a > st.micPeak) st.micPeak = a;
+      }
+      if (st.chunks.length > 4000) { st.chunks.shift(); }  // memory guard, ~6 min
+    };
+    st.mute = st.ctx.createGain();
+    st.mute.gain.value = 0;
+    st.src.connect(st.proc);
+    st.proc.connect(st.mute);
+    st.mute.connect(st.ctx.destination);
+
+    st.analyser = st.ctx.createAnalyser();
+    st.analyser.fftSize = 1024;
+    st.src.connect(st.analyser);
+
+    st.t0 = Date.now();
+    setRecordingUI(true);
+    el.hint.textContent = 'بتسجّل… اتكلم عادي ودوس تاني لما تخلص';
+    setTimeout(function () { if (st.recording) startRecog(); }, 280);
+    tick();
+  }
+
+  function tick() {
+    if (!st.recording) return;
+    var sec = (Date.now() - st.t0) / 1000;
+    el.timer.textContent = fmt(sec);
+    pushLevel(analyserLevel());
+    if (sec >= MAX_SEC) { stopRec(); return; }
+    st.raf = requestAnimationFrame(tick);
+  }
+
+  function stopRec() {
+    if (!st.recording) return;
+    setRecordingUI(false);
+    if (st.raf) cancelAnimationFrame(st.raf);
+    stopRecog();
+
+    var fs = st.captureFs;
+    var total = 0, i;
+    for (i = 0; i < st.chunks.length; i++) total += st.chunks[i].length;
+    var buf = new Float32Array(total);
+    var off = 0;
+    for (i = 0; i < st.chunks.length; i++) { buf.set(st.chunks[i], off); off += st.chunks[i].length; }
+    st.chunks = [];
+
+    try { if (st.proc) { st.proc.onaudioprocess = null; st.proc.disconnect(); } } catch (e) { }
+    try { if (st.src) st.src.disconnect(); } catch (e) { }
+    try { if (st.mute) st.mute.disconnect(); } catch (e) { }
+    try { if (st.stream) st.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+    try { if (st.ctx && st.ctx.close) st.ctx.close(); } catch (e) { }
+    st.proc = st.src = st.mute = st.analyser = st.stream = st.ctx = null;
+
+    st.capturedSec = total / fs;
+    el.timer.textContent = fmt(st.capturedSec);
+    el.hint.textContent = 'التسجيل خلص';
+    pushLevel(0.03);
+
+    if (st.capturedSec < 0.4) {
+      el.liveWrap.hidden = true;
+      resetRecorderUI();
+      fail('التسجيل قصير جدًا. دوس على المايك واتكلم شوية وبعدين دوس تاني.');
+      return;
+    }
+    if (st.micPeak < 0.012) {
+      st.recogError = 'conflict';
+      if (el.recogToggle.checked) {
+        el.recogToggle.checked = false;
+        fail('خدمة تحويل الكلام قفلت المايك أثناء التسجيل، فالتسجيل طلع فاضي. قفلت خيار الكتابة تلقائيًا — دوس على المايك تاني.');
+        resetRecorderUI();
+        el.liveWrap.hidden = true;
+        return;
+      }
+    }
+
+    el.liveWrap.hidden = true;
+    st.origFloat = D.resample(buf, fs, WORK_FS);
+    if (st.origUrl) URL.revokeObjectURL(st.origUrl);
+    st.origBlob = D.encodeWav(st.origFloat, WORK_FS);
+    st.origUrl = URL.createObjectURL(st.origBlob);
+    el.origDl.href = st.origUrl;
+    el.origDl.setAttribute('download', 'الصوت-الأصلي.wav');
+    drawWave(el.origWave, st.origFloat);
+
+    el.hint.textContent = 'تحت الصوت الرجالي والكلام اللي قلته';
+    process();
+  }
+
+  /* ---------------- processing ---------------- */
+
+  function process() {
+    if (!st.origFloat) return;
+    var token = ++st.procToken;
+    showStatus('بحوّل صوتك لصوت رجالي…');
+    setTimeout(function () {
+      if (token !== st.procToken) return;
+      var t0 = Date.now();
+      try {
+        var out = D.maleify(st.origFloat, WORK_FS, st.depth);
+        if (!out || !out.length) throw new Error('مفيش صوت في التسجيل');
+        if (token !== st.procToken) return;
+        st.lastProcMs = Date.now() - t0;
+        st.maleFloat = out;
+        st.maleBlob = D.encodeWav(out, WORK_FS);
+        if (st.maleUrl) URL.revokeObjectURL(st.maleUrl);
+        st.maleUrl = URL.createObjectURL(st.maleBlob);
+        el.maleDl.href = st.maleUrl;
+        el.maleDl.setAttribute('download', 'صوت-رجالي.wav');
+        drawWave(el.maleWave, out);
+        hideStatus();
+        showResult();
+      } catch (e) {
+        hideStatus();
+        fail('حصلت مشكلة وأنا بحوّل الصوت: ' + (e && e.message ? e.message : 'خطأ غير معروف'));
+      }
+    }, 80);
+  }
+
+  /* ---------------- results ---------------- */
+
+  function drawWave(canvas, data) {
+    if (!canvas || !data || !data.length) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = canvas.clientWidth || 300, h = 52;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var bars = Math.max(24, Math.floor(w / 4));
+    var step = data.length / bars;
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(255,205,150,.95)');
+    g.addColorStop(.5, 'rgba(255,160,95,.85)');
+    g.addColorStop(1, 'rgba(255,120,70,.45)');
+    ctx.fillStyle = g;
+    for (var i = 0; i < bars; i++) {
+      var s0 = Math.floor(i * step), s1 = Math.floor((i + 1) * step);
+      var peak = 0;
+      for (var j = s0; j < s1 && j < data.length; j++) {
+        var v = data[j] < 0 ? -data[j] : data[j];
+        if (v > peak) peak = v;
+      }
+      var bh = Math.max(2, Math.min(1, peak * 1.25) * (h - 6));
+      var x = w - (bars - i) * (w / bars) + 1;
+      var bw = Math.max(1.5, w / bars - 2.2);
+      var y = (h - bh) / 2;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 2); ctx.fill(); }
+      else ctx.fillRect(x, y, bw, bh);
+    }
+  }
+
+  function renderTranscript() {
+    var txt = (st.finalText || '').trim();
+    if (txt) {
+      el.transcriptText.textContent = txt;
+      el.transcriptText.className = '';
+      el.trPill.textContent = 'نص';
+      el.trPill.className = 'pill';
+      el.transcriptNote.textContent = 'الكلام مكتوب بالمتصفح نفسه (تعرف العربي المصري)، وممكن يكون فيه غلطة في كلمة أو اتنين.';
+    } else {
+      el.transcriptText.textContent = st.recogError ? recogMsg(st.recogError) : 'مفيش كلام اتحوّل لنص في التسجيل ده.';
+      el.transcriptText.className = 'empty';
+      el.trPill.textContent = 'مش متاح';
+      el.trPill.className = 'pill dim';
+      el.transcriptNote.textContent = 'الصوت شغال عادي. تحويل الكلام لنص محتاج إنترنت وChrome بيدعم العربي. لو خيار الكتابة شغال والمشكلة لسه موجودة، اقفله وسجّل تاني.';
+    }
+  }
+
+  function showResult() {
+    renderTranscript();
+    el.result.classList.add('on');
+    var mDur = st.maleFloat ? fmt(st.maleFloat.length / WORK_FS) : '';
+    if (el.malePill) el.malePill.textContent = mDur ? ('جاهز · ' + mDur) : 'جاهز';
+    el.malePill.className = 'pill';
+    if (el.origPill) el.origPill.textContent = 'الأصلي · ' + fmt(st.capturedSec);
+    if (window.scrollY !== undefined) {
+      try { el.result.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+    }
+  }
+
+  function hideResult() {
+    el.result.classList.remove('on');
+    st.playing = null;
+    if (st.audio) { try { st.audio.pause(); } catch (e) { } }
+    updatePlayButtons();
+  }
+
+  function updatePlayButtons() {
+    var male = st.playing === 'male', orig = st.playing === 'orig';
+    el.malePlay.querySelector('span').textContent = male ? 'وقّف' : 'اسمع الصوت الرجالي';
+    el.origPlay.querySelector('span').textContent = orig ? 'وقّف' : 'اسمع الأصلي';
+  }
+
+  function playClip(which) {
+    var url = which === 'male' ? st.maleUrl : st.origUrl;
+    if (!url) return;
+    if (!st.audio) {
+      st.audio = new Audio();
+      st.audio.preload = 'auto';
+      st.audio.onended = function () { st.playing = null; updatePlayButtons(); };
+    }
+    var a = st.audio;
+    if (st.playing === which) { try { a.pause(); } catch (e) { } st.playing = null; updatePlayButtons(); return; }
+    if (a.src !== url) a.src = url;
+    try { a.currentTime = 0; } catch (e) { }
+    var p = a.play();
+    if (p && p.catch) {
+      p.catch(function () { st.playing = null; updatePlayButtons(); fail('مش قادر أشغّل الصوت. جرّب تفتح الصفحة في Chrome.'); });
+    }
+    st.playing = which;
+    updatePlayButtons();
+  }
+
+  /* ---------------- events ---------------- */
+
+  el.recBtn.addEventListener('click', function () {
+    if (st.recording) stopRec(); else startRec();
+  });
+
+  el.malePlay.addEventListener('click', function () { playClip('male'); });
+  el.origPlay.addEventListener('click', function () { playClip('orig'); });
+
+  el.depthRange.addEventListener('input', function () {
+    st.depth = parseInt(el.depthRange.value, 10) || 4;
+    el.depthVal.textContent = String(st.depth);
+    if (st.depthTimer) clearTimeout(st.depthTimer);
+    st.depthTimer = setTimeout(function () {
+      if (st.origFloat && el.result.classList.contains('on')) process();
+    }, 420);
+  });
+
+  el.againBtn.addEventListener('click', function () {
+    hideResult();
+    startRec();
+  });
+
+  window.addEventListener('resize', function () {
+    drawMeter();
+    if (st.maleFloat) drawWave(el.maleWave, st.maleFloat);
+    if (st.origFloat) drawWave(el.origWave, st.origFloat);
+  });
+
+  window.addEventListener('pagehide', function () {
+    if (st.recording) { try { stopRec(); } catch (e) { } }
+  });
+
+  /* ---------------- boot ---------------- */
+
+  idleMeter();
+  updatePlayButtons();
+
+  /* hooks used by the automated browser test; harmless in normal use */
+  window.__voiceTest = {
+    version: '1.0',
+    runChain: function (f32, fs, sem) { return D.maleify(f32, fs, sem); },
+    state: function () {
+      return {
+        recording: st.recording, capturedSec: st.capturedSec, micPeak: st.micPeak,
+        transcript: st.finalText, recogError: st.recogError, hasMale: !!st.maleBlob,
+        hasOrig: !!st.origBlob, depth: st.depth, procMs: st.lastProcMs,
+        maleSamples: st.maleFloat ? st.maleFloat.length : 0,
+        origSamples: st.origFloat ? st.origFloat.length : 0,
+        resultShown: el.result.classList.contains('on'),
+        playing: st.playing,
+        audioTime: st.audio ? st.audio.currentTime : 0,
+        audioDuration: st.audio && isFinite(st.audio.duration) ? st.audio.duration : 0,
+        transcriptPill: el.trPill.textContent
+      };
+    },
+    maleUrl: function () { return st.maleUrl || null; },
+    origUrl: function () { return st.origUrl || null; },
+    setTranscript: function (t) { st.finalText = t; st.recogError = ''; renderTranscript(); },
+    pushLive: function (fin, interim) { st.finalText = fin || ''; st.interimText = interim || ''; renderLive(); },
+    start: startRec, stop: stopRec
+  };
+})();
+
+</script>
+</body>
+</html>
