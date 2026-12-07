@@ -430,7 +430,7 @@ footer b{color:#8d9ab3;font-weight:600}
     <b>لازم تسمح بالمايك وتفتح الصفحة على https.</b>
   </footer>
 </div>
-<div id="stamp">v4 · 2026-12-07 17:22</div>
+<div id="stamp">v4 · 2026-12-07 17:24</div>
 
 <script>
 /* DSP engine: male-voice conversion (pitch + formant shift, time-corrected).
@@ -1479,7 +1479,7 @@ footer b{color:#8d9ab3;font-weight:600}
   var orbWrap = el.recBtn.parentNode;
   if (orbWrap) {
     orbWrap.addEventListener('click', function (e) {
-      if (e.target === el.recBtn) return;
+      if (el.recBtn === e.target || el.recBtn.contains(e.target)) return;
       if (st.recording) stopRec(); else startRec();
     });
   }
