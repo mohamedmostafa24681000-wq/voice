@@ -63,6 +63,49 @@ header p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
 }
 .card + .card{margin-top:12px}
 
+/* ---------- modes ---------- */
+.modes{display:flex;gap:8px;margin:-4px 0 14px}
+.mode{
+  flex:1;height:40px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--muted);font-family:inherit;
+  font-size:13.5px;font-weight:600;cursor:pointer;touch-action:manipulation;
+}
+.mode.on{
+  color:#2a1600;border-color:transparent;
+  background:linear-gradient(120deg,#ffd39b,#ff9d55);
+  box-shadow:0 8px 18px rgba(255,138,76,.22), inset 0 1px 0 rgba(255,255,255,.4);
+}
+
+/* ---------- diagnostic ---------- */
+.diag{display:none;border-color:rgba(255,180,90,.35);background:rgba(255,160,70,.07)}
+.diag.on{display:block;animation:up .3s ease both}
+.diag-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.diag-ico{
+  width:22px;height:22px;border-radius:50%;flex:0 0 auto;text-align:center;line-height:22px;
+  font-weight:800;font-size:13px;color:#2a1600;background:linear-gradient(140deg,#ffd39b,#ff9d55);
+}
+.diag h2{font-size:15px;margin:0;color:#ffd9a8}
+#diagWhat{font-size:13.5px;line-height:1.75;margin:0 0 8px;color:#e7eef8}
+#diagCode{
+  margin:0 0 8px;font-size:11.5px;color:#ffb26b;font-family:ui-monospace,Menlo,Consolas,monospace;
+  direction:ltr;text-align:left;word-break:break-all;
+}
+#diagCode:empty{display:none}
+a.btn-wide{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.chrome-btn{
+  background:linear-gradient(120deg,#ffd39b,#ff9d55);color:#2a1600;border:0;font-weight:800;
+  box-shadow:0 10px 22px rgba(255,138,76,.22), inset 0 1px 0 rgba(255,255,255,.4);
+}
+#diagSteps{margin:0 0 10px;padding-inline-start:20px;font-size:13px;line-height:1.9;color:#cfd8e6}
+#diagSteps li{margin-bottom:2px}
+#diagSteps b{color:#ffd9a8;font-weight:700}
+.tech{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.tech summary{font-size:11.5px;color:#7d8aa3;cursor:pointer}
+.tech pre{
+  margin:8px 0 0;font-size:10.5px;line-height:1.6;color:#8d9ab3;white-space:pre-wrap;
+  word-break:break-all;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+
 /* ---------- recorder ---------- */
 #recCard{padding:20px 16px 18px;text-align:center}
 .meter-wrap{height:52px;margin:0 0 14px;position:relative}
@@ -231,6 +274,10 @@ footer b{color:#8d9ab3;font-weight:600}
   </header>
 
   <section class="card" id="recCard">
+    <div class="modes">
+      <button class="mode on" id="modeAudio" type="button">سجّل صوتك</button>
+      <button class="mode" id="modeText" type="button">اكتب الكلام بس</button>
+    </div>
     <div class="meter-wrap"><canvas id="meter"></canvas></div>
     <div class="orb-wrap">
       <button class="orb" id="recBtn" type="button" aria-label="ابدأ التسجيل">
@@ -256,6 +303,16 @@ footer b{color:#8d9ab3;font-weight:600}
   <section class="card" id="statusCard"><div class="spinner"></div><div id="statusText">بحوّل الصوت…</div></section>
   <section class="card" id="errCard"></section>
 
+  <section class="card diag" id="diagCard">
+    <div class="diag-head"><span class="diag-ico">!</span><h2 id="diagTitle">المايك مش شغال</h2></div>
+    <p id="diagWhat"></p>
+    <p class="diag-code" id="diagCode"></p>
+    <ol id="diagSteps"></ol>
+    <a class="btn-wide chrome-btn" id="openChrome" href="#">افتح في كروم</a>
+    <button class="btn-wide" id="diagRetry" type="button">جرّب تاني</button>
+    <details class="tech"><summary>تفاصيل تقنية</summary><pre id="diagTech"></pre></details>
+  </section>
+
   <div id="result">
     <section class="card">
       <div class="head">
@@ -266,7 +323,7 @@ footer b{color:#8d9ab3;font-weight:600}
       <div class="note" id="transcriptNote"></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="maleCard">
       <div class="head">
         <h2>الصوت الرجالي</h2>
         <span class="pill" id="malePill">جاهز</span>
@@ -283,7 +340,7 @@ footer b{color:#8d9ab3;font-weight:600}
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="origCard">
       <div class="head">
         <h2>الصوت الأصلي</h2>
         <span class="pill dim" id="origPill">للمقارنة</span>
@@ -300,7 +357,7 @@ footer b{color:#8d9ab3;font-weight:600}
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="depthCard">
       <div class="depth"><span>درجة العمق: <b id="depthVal">4</b></span><span class="unit">من ٨</span></div>
       <input type="range" id="depthRange" min="2" max="8" step="1" value="4" aria-label="درجة العمق">
       <div class="scale"><span>أخف</span><span>أعمق</span></div>
@@ -641,7 +698,11 @@ footer b{color:#8d9ab3;font-weight:600}
     result: $('result'), transcriptText: $('transcriptText'), transcriptNote: $('transcriptNote'), trPill: $('trPill'),
     maleWave: $('maleWave'), origWave: $('origWave'), malePlay: $('malePlay'), origPlay: $('origPlay'),
     maleDl: $('maleDl'), origDl: $('origDl'), malePill: $('malePill'), origPill: $('origPill'),
-    depthRange: $('depthRange'), depthVal: $('depthVal'), againBtn: $('againBtn')
+    depthRange: $('depthRange'), depthVal: $('depthVal'), againBtn: $('againBtn'),
+    modeAudio: $('modeAudio'), modeText: $('modeText'), maleCard: $('maleCard'),
+    origCard: $('origCard'), depthCard: $('depthCard'), diagCard: $('diagCard'),
+    diagTitle: $('diagTitle'), diagWhat: $('diagWhat'), diagSteps: $('diagSteps'),
+    diagTech: $('diagTech'), diagRetry: $('diagRetry'), diagCode: $('diagCode'), openChrome: $('openChrome')
   };
 
   var st = {
@@ -649,7 +710,8 @@ footer b{color:#8d9ab3;font-weight:600}
     analyser: null, timeBuf: null, raf: 0, t0: 0, captureFs: 44100, micPeak: 0, capturedSec: 0,
     recog: null, recogError: '', recogTries: 0, recogRetries: 0, finalText: '', interimText: '',
     origFloat: null, origBlob: null, origUrl: null, maleBlob: null, maleFloat: null, maleUrl: null,
-    depth: 4, audio: null, playing: null, procToken: 0, depthTimer: 0, errTimer: 0, lastProcMs: 0
+    depth: 4, audio: null, playing: null, procToken: 0, depthTimer: 0, errTimer: 0, lastProcMs: 0,
+    mode: 'audio', silentWarned: false, recogFailed: false, textOnly: false, gmTimer: 0, permSeen: ''
   };
 
   /* ---------------- helpers ---------------- */
@@ -728,10 +790,7 @@ footer b{color:#8d9ab3;font-weight:600}
 
   function idleMeter() {
     meterHist = [];
-    for (var i = 0; i < 36; i++) {
-      var v = 0.18 + 0.34 * Math.abs(Math.sin(i * 0.42)) * (0.6 + 0.4 * Math.sin(i * 0.16));
-      meterHist.push(v);
-    }
+    for (var i = 0; i < 36; i++) meterHist.push(0.03);
     drawMeter();
   }
 
@@ -745,6 +804,141 @@ footer b{color:#8d9ab3;font-weight:600}
       if (v > peak) peak = v;
     }
     return Math.pow(Math.min(1, peak * 1.6), 0.65);
+  }
+
+
+  /* ---------------- microphone diagnostics ---------------- */
+
+  function micEnv() {
+    var md = navigator.mediaDevices;
+    var ua = navigator.userAgent || '';
+    var m = ua.match(/Chrome\/(\d+)/);
+    return {
+      secure: !!window.isSecureContext,
+      proto: location.protocol,
+      mediaDevices: !!md,
+      gUM: !!(md && md.getUserMedia),
+      legacy: !!(navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia),
+      speech: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+      chrome: m ? parseInt(m[1], 10) : 0,
+      inApp: /; wv\)/.test(ua) || /FBAN|FBAV|Instagram|Line\//i.test(ua) || /WhatsApp/i.test(ua),
+      ua: ua
+    };
+  }
+
+  function permState() {
+    return new Promise(function (resolve) {
+      try {
+        if (!navigator.permissions || !navigator.permissions.query) return resolve('unknown');
+        navigator.permissions.query({ name: 'microphone' })
+          .then(function (s) { resolve(s.state); })
+          .catch(function () { resolve('unknown'); });
+      } catch (e) { resolve('unknown'); }
+    });
+  }
+
+  function showDiag(title, what, steps, code) {
+    el.diagTitle.textContent = title;
+    el.diagWhat.textContent = what;
+    if (el.diagCode) el.diagCode.textContent = code ? ('الخطأ: ' + code) : '';
+    el.diagSteps.textContent = '';
+    (steps || []).forEach(function (t) {
+      var li = document.createElement('li');
+      li.innerHTML = t;
+      el.diagSteps.appendChild(li);
+    });
+    var e = micEnv();
+    el.diagTech.textContent = [
+      'https: ' + (e.secure ? 'yes' : 'NO (' + e.proto + ')'),
+      'mediaDevices: ' + e.mediaDevices + ' | getUserMedia: ' + e.gUM + ' | legacy: ' + e.legacy,
+      'speechRecognition: ' + e.speech,
+      'chrome: ' + (e.chrome || 'unknown') + (e.inApp ? ' (in-app browser)' : ''),
+      'permission: ' + (st.permSeen || 'unknown'),
+      'UA: ' + e.ua
+    ].join('\n');
+    el.diagCard.classList.add('on');
+    el.liveWrap.hidden = true;
+    el.hint.textContent = 'دوس على المايك واتكلم عادي';
+    try { el.diagCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (er) { }
+  }
+
+  function hideDiag() { el.diagCard.classList.remove('on'); }
+
+  function showDenied(code) {
+    showDiag('المايك مقفول للصفحة دي', 'كروم مش سايب الموقع يستخدم المايك. لازم تسمحه من إعدادات كروم، مرة واحدة بس.', [
+      'دوس على <b>⋮</b> في كروم فوق → <b>الإعدادات</b>.',
+      'اختار <b>إعدادات المواقع</b> → <b>المايكروفون</b>.',
+      'لو لقيت <b>mohamedmostafa24681000-wq.github.io</b> في قايمة الممنوع، دوس عليها واختار <b>اسمح</b>.',
+      'لو مش موجودة: ارجع للصفحة، دوس على <b>علامة القفل</b> جنب العنوان → <b>الأذونات</b> → <b>المايك</b> → <b>اسمح</b>.',
+      'ولو كروم نفسه مش مسموح له من نظام الموبايل: <b>إعدادات الموبايل</b> → <b>إدارة التطبيقات</b> → <b>كروم</b> → <b>الأذونات</b> → <b>المايكروفون</b> → <b>اسمح</b>.'
+    ], code || 'NotAllowedError');
+  }
+
+  function showPermissionHang() {
+    resetRecorderUI();
+    el.liveWrap.hidden = true;
+    showDiag('المتصفح مجاوبش على طلب المايك', 'دوست على المايك، ومفيش نافذة إذن ظهرت ومفيش رفض. أغلب السبب إن الصفحة مفتوحة جوه متصفح واتساب أو فيسبوك — المتصفح ده مش بيوري نافذة الإذن خالص.', [
+      'دوس على الزرار اللي تحت: <b>افتح في كروم</b>.',
+      'ولو مفيش: من واتساب دوس <b>⋮</b> فوق واختار <b>فتح في كروم</b>.',
+      'أول ما تفتح في كروم هتلاقي نافذة <b>Allow</b> — اقبلها.',
+      'ولو مفيش نافذة برضه: دوس على <b>علامة القفل</b> جنب العنوان → <b>الأذونات</b> → <b>المايك</b> → <b>اسمح</b>.'
+    ], 'TIMEOUT — no answer in 8s');
+  }
+
+  function handleMicError(e) {
+    var name = (e && e.name) || '';
+    el.hint.textContent = 'دوس على المايك واتكلم عادي';
+    el.liveWrap.hidden = true;
+    setRecordingUI(false);
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+      st.permSeen = 'denied';
+      return showDenied(name);
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return showDiag('مفيش مايك في الموبايل', 'المتصفح مش لاقي مايك خالص.', [
+        'لو فيه هيدفون أو مايك خارجي، افصله وجرّب تاني.',
+        'جرّب تسجّل من تطبيق التسجيل الأصلي في الموبايل — لو اشتغل، المشكلة في المتصفح.'
+      ], name);
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+      return showDiag('المايك مشغول', 'المايك موجود بس تطبيق تاني شغاله دلوقتي.', [
+        'اقفل أي مكالمة أو تسجيل صوت أو تطبيق بيستخدم المايك.',
+        'اقفل كروم من قائمة التطبيقات (swipe) وافتحه تاني.'
+      ], name);
+    }
+    if (name === 'NotSupportedError') {
+      return showDiag('المتصفح مش بيدعم التسجيل', 'افتح الصفحة في كروم حديث.', [
+        'دوس على <b>⋮</b> واختار <b>فتح في كروم</b>.',
+        'حدّث كروم من <b>Play Store</b>.'
+      ], name);
+    }
+    showDiag('مش قادر أفتح المايك', 'المتصفح رفض الطلب لسبب مش معروف.', [
+      'دوس <b>جرّب تاني</b> تحت.',
+      'لو كرر: اقفل كروم من قائمة التطبيقات وافتحه من جديد.',
+      'ابعتلي صورة الشاشة دي عشان أعرف السبب بالظبط.'
+    ], name + ' ' + ((e && e.message) ? e.message : ''));
+  }
+
+  function getUserMediaCompat(constraints) {
+    return new Promise(function (resolve, reject) {
+      var md = navigator.mediaDevices;
+      if (md && md.getUserMedia) {
+        md.getUserMedia(constraints).then(resolve).catch(function (err) {
+          if (constraints && constraints.audio && typeof constraints.audio === 'object') {
+            md.getUserMedia({ audio: true }).then(resolve).catch(function () { reject(err); });
+          } else reject(err);
+        });
+        return;
+      }
+      var legacy = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
+      if (!legacy) {
+        var e = new Error('getUserMedia not available');
+        e.name = 'NotSupportedError';
+        return reject(e);
+      }
+      try { legacy.call(navigator, { audio: true }, resolve, reject); }
+      catch (e2) { reject(e2); }
+    });
   }
 
   /* ---------------- live transcript ---------------- */
@@ -791,11 +985,26 @@ footer b{color:#8d9ab3;font-weight:600}
       r.onerror = function (ev) {
         var code = ev && ev.error ? ev.error : 'error';
         st.recogError = code;
-        if ((code === 'audio-capture' || code === 'network') && st.recording && st.recogRetries < 2) {
-          st.recogRetries++;
-          setTimeout(function () {
-            if (st.recording && st.recog) { try { r.start(); } catch (e) { } }
-          }, 800);
+        if (code === 'audio-capture' || code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-busy') {
+          st.recogFailed = true;
+          st.recog = null;
+          try { if (r.abort) r.abort(); else r.stop(); } catch (e) { }
+          if (st.recording) {
+            if (st.textOnly) {
+              setRecordingUI(false);
+              if (st.raf) cancelAnimationFrame(st.raf);
+              el.hint.textContent = 'دوس على المايك واتكلم عادي';
+              if (code === 'not-allowed') showDenied();
+              else showDiag('الكتابة مش شغالة على الموبايل ده', 'خدمة تحويل الكلام مش متاحة أو المايك مشغول.', [
+                'افتح الصفحة في <b>كروم</b> مش متصفح تطبيق تاني.',
+                'اتأكد إن <b>Speech Services by Google</b> متثبت ومحدّث من Play Store.',
+                'اقفل أي تطبيق تاني بيستخدم المايك، وجرّب تاني.',
+                'ولو لسه: استخدم «سجّل صوتك» — ده شغال من غير خدمة الكتابة.'
+              ], code);
+            } else {
+              el.hint.textContent = 'الكتابة وقفت — الصوت بيسجل عادي';
+            }
+          }
         }
       };
       r.onend = function () {
@@ -836,35 +1045,49 @@ footer b{color:#8d9ab3;font-weight:600}
 
   function startRec() {
     if (st.recording) return;
-    clearError();
-    hideResult();
+    clearError(); hideDiag(); hideResult();
     el.hint.textContent = 'بستأذن على المايك…';
     el.liveWrap.hidden = false;
-    st.finalText = ''; st.interimText = '';
+    st.finalText = ''; st.interimText = ''; st.micPeak = 0;
+    st.silentWarned = false; st.recogFailed = false; st.textOnly = false;
     renderLive();
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      el.hint.textContent = 'دوس على المايك واتكلم عادي';
-      fail('المتصفح ده مش بيدعم التسجيل. افتح الصفحة في Chrome على الموبايل وعلى رابط https.');
+    var env = micEnv();
+    if (!env.secure) {
+      showDiag('الصفحة لازم تكون على https', 'المتصفح بيمنع المايك على أي صفحة مش آمنة.', [
+        'افتح اللينك بالظبط زي ما هو: <b>https://mohamedmostafa24681000-wq.github.io/voice/</b>'
+      ]);
       return;
     }
+    if (!env.gUM && !env.legacy) {
+      showDiag('المتصفح ده مش بيدعم المايك', 'غالبًا اللينك فتح جوه متصفح تطبيق تاني (واتساب أو فيسبوك)، وده مش بيدّي صلاحية المايك.', [
+        'دوس على <b>⋮</b> فوق واختار <b>فتح في كروم</b> (Open in Chrome).',
+        'أو افتح كروم واكتب اللينك بنفسك.',
+        'لو كروم قديم، حدّثه من <b>Play Store</b>.'
+      ]);
+      return;
+    }
+    if (st.mode === 'text') { startTextOnly(); return; }
 
-    var wanted = { audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
-    navigator.mediaDevices.getUserMedia(wanted)
-      .catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true }); })
-      .then(beginCapture)
-      .catch(function (e) {
-        el.hint.textContent = 'دوس على المايك واتكلم عادي';
-        el.liveWrap.hidden = true;
-        var name = e && e.name ? e.name : '';
-        if (name === 'NotAllowedError' || name === 'SecurityError') {
-          fail('المايك مرفوض. دوس على علامة القفل اللي جنب عنوان الصفحة، اختار المايك واسمح بيه، وبعدين جرّب تاني.');
-        } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-          fail('مش لاقي مايك في الجهاز.');
-        } else {
-          fail('مش قادر أفتح المايك: ' + (e && e.message ? e.message : 'خطأ غير معروف'));
-        }
-      });
+    // Ask for the microphone in this same tap, before any await, so the prompt is
+    // tied to the user gesture. Nothing decorative runs while we wait.
+    var settled = false;
+    var pending = getUserMediaCompat({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (st.gmTimer) clearTimeout(st.gmTimer);
+    st.gmTimer = setTimeout(function () {
+      if (settled || st.recording) return;
+      showPermissionHang();
+    }, 8000);
+    permState().then(function (state) { st.permSeen = state; });
+    pending.then(function (stream) {
+      settled = true;
+      if (st.gmTimer) clearTimeout(st.gmTimer);
+      beginCapture(stream);
+    }).catch(function (err) {
+      settled = true;
+      if (st.gmTimer) clearTimeout(st.gmTimer);
+      handleMicError(err);
+    });
   }
 
   function beginCapture(stream) {
@@ -917,6 +1140,14 @@ footer b{color:#8d9ab3;font-weight:600}
     var sec = (Date.now() - st.t0) / 1000;
     el.timer.textContent = fmt(sec);
     pushLevel(analyserLevel());
+    if (sec > 1.4 && !st.silentWarned && st.micPeak < 0.004) {
+      st.silentWarned = true;
+      if (st.recog) { stopRecog(); st.recogFailed = true; st.recogError = 'conflict'; }
+      el.hint.textContent = 'مفيش صوت واصل من المايك…';
+    } else if (st.silentWarned && st.micPeak >= 0.02) {
+      st.silentWarned = false;
+      el.hint.textContent = 'بتسجّل… اتكلم عادي ودوس تاني لما تخلص';
+    }
     if (sec >= MAX_SEC) { stopRec(); return; }
     st.raf = requestAnimationFrame(tick);
   }
@@ -926,6 +1157,14 @@ footer b{color:#8d9ab3;font-weight:600}
     setRecordingUI(false);
     if (st.raf) cancelAnimationFrame(st.raf);
     stopRecog();
+    if (st.textOnly) {
+      st.capturedSec = (Date.now() - st.t0) / 1000;
+      el.timer.textContent = fmt(st.capturedSec);
+      el.hint.textContent = 'النص جاهز تحت';
+      el.liveWrap.hidden = true;
+      showTextResult();
+      return;
+    }
 
     var fs = st.captureFs;
     var total = 0, i;
@@ -955,13 +1194,15 @@ footer b{color:#8d9ab3;font-weight:600}
     }
     if (st.micPeak < 0.012) {
       st.recogError = 'conflict';
-      if (el.recogToggle.checked) {
-        el.recogToggle.checked = false;
-        fail('خدمة تحويل الكلام قفلت المايك أثناء التسجيل، فالتسجيل طلع فاضي. قفلت خيار الكتابة تلقائيًا — دوس على المايك تاني.');
-        resetRecorderUI();
-        el.liveWrap.hidden = true;
-        return;
-      }
+      resetRecorderUI();
+      el.liveWrap.hidden = true;
+      if (el.recogToggle.checked) el.recogToggle.checked = false;
+      showDiag('التسجيل طلع فاضي', 'المايك اتفتح بس مفيش صوت اتسجل. أشهر سبب على أندرويد القديم: خدمة الكتابة بتقفل المايك.', [
+        'قفلت خيار «اكتب الكلام» تلقائيًا — دوس على المايك وسجّل تاني، الصوت هيشتغل.',
+        'لو عايز النص كمان، حوّل على <b>«اكتب الكلام بس»</b> وسجّل النص في تسجيل لوحده.',
+        'ولو التسجيل فضل فاضي حتى من غير الكتابة: اقفل أي تطبيق تاني بيستخدم المايك (مكالمة أو تسجيل).'
+      ]);
+      return;
     }
 
     el.liveWrap.hidden = true;
@@ -1060,6 +1301,9 @@ footer b{color:#8d9ab3;font-weight:600}
   }
 
   function showResult() {
+    el.maleCard.style.display = '';
+    el.origCard.style.display = '';
+    el.depthCard.style.display = '';
     renderTranscript();
     el.result.classList.add('on');
     var mDur = st.maleFloat ? fmt(st.maleFloat.length / WORK_FS) : '';
@@ -1104,6 +1348,60 @@ footer b{color:#8d9ab3;font-weight:600}
     updatePlayButtons();
   }
 
+  /* ---------------- text-only mode ---------------- */
+
+  function startTextOnly() {
+    var env = micEnv();
+    if (!env.speech) {
+      setRecordingUI(false);
+      return showDiag('الكتابة مش مدعومة في المتصفح ده', 'المتصفح ده مفيهوش خدمة تحويل الكلام لنص.', [
+        'افتح الصفحة في <b>كروم</b>.',
+        'اتأكد إن <b>Speech Services by Google</b> متثبت ومحدّث من Play Store.',
+        'ولو لسه: استخدم <b>«سجّل صوتك»</b> — الصوت شغال من غير الكتابة.'
+      ], 'NO_SPEECH_API');
+    }
+    st.textOnly = true;
+    st.t0 = Date.now();
+    setRecordingUI(true);
+    el.hint.textContent = 'اتكلم وهكتب اللي بتقوله';
+    startRecog();
+    if (!st.recog) { setRecordingUI(false); return; }
+    tickText();
+  }
+
+  function tickText() {
+    if (!st.recording) return;
+    var sec = (Date.now() - st.t0) / 1000;
+    el.timer.textContent = fmt(sec);
+    pushLevel(0.10 + 0.09 * Math.abs(Math.sin(sec * 2.2)));
+    if (sec >= MAX_SEC) { stopRec(); return; }
+    st.raf = requestAnimationFrame(tickText);
+  }
+
+  function showTextResult() {
+    el.maleCard.style.display = 'none';
+    el.origCard.style.display = 'none';
+    el.depthCard.style.display = 'none';
+    renderTranscript();
+    if (st.finalText) {
+      el.transcriptNote.textContent = 'ده نص بس من غير صوت. عايز الصوت الرجالي كمان؟ حوّل على «سجّل صوتك» وسجّل تاني.';
+    }
+    el.result.classList.add('on');
+    try { el.result.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+  }
+
+  function setMode(m) {
+    if (st.recording) return;
+    st.mode = m;
+    if (el.modeAudio) el.modeAudio.classList.toggle('on', m === 'audio');
+    if (el.modeText) el.modeText.classList.toggle('on', m === 'text');
+    hideResult(); hideDiag(); clearError();
+    resetRecorderUI();
+    var row = el.recogToggle ? el.recogToggle.parentNode : null;
+    if (row) row.style.display = (m === 'text') ? 'none' : '';
+    el.hint.textContent = (m === 'text') ? 'هكتب اللي بتقوله من غير تسجيل صوت' : 'دوس على المايك واتكلم عادي';
+  }
+
   /* ---------------- events ---------------- */
 
   el.recBtn.addEventListener('click', function () {
@@ -1133,12 +1431,30 @@ footer b{color:#8d9ab3;font-weight:600}
     if (st.origFloat) drawWave(el.origWave, st.origFloat);
   });
 
+
+  if (el.modeAudio) el.modeAudio.addEventListener('click', function () { setMode('audio'); });
+  if (el.modeText) el.modeText.addEventListener('click', function () { setMode('text'); });
+  if (el.diagRetry) el.diagRetry.addEventListener('click', function () { hideDiag(); startRec(); });
+
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.message) fail('خطأ في التطبيق: ' + ev.message);
+  });
+  window.addEventListener('unhandledrejection', function (ev) {
+    var r = ev ? ev.reason : null;
+    var m = r ? (r.name ? r.name + ': ' : '') + (r.message || String(r)) : 'خطأ غير معروف';
+    fail('خطأ: ' + m);
+  });
+
   window.addEventListener('pagehide', function () {
     if (st.recording) { try { stopRec(); } catch (e) { } }
   });
 
   /* ---------------- boot ---------------- */
 
+  if (el.openChrome) {
+    el.openChrome.href = 'intent://' + location.host + location.pathname +
+      '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;end';
+  }
   idleMeter();
   updatePlayButtons();
 
